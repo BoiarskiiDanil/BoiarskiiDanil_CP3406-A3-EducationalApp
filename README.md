@@ -1,55 +1,48 @@
-# MobileTech Utility App
+# Budget Quest Educational App
 
-This is a basic Android app template for **Assessment 1: Utility App**.
-It provides the structure for a simple tabular UI using **Jetpack Compose** and **Material Design 3**.
+Budget Quest is an Android education app for **CP3406 Mobile Computing, Assessment 3**. It helps students aged **12–15** practise making a spending plan, responding to an unexpected expense, and checking whether they have enough money left in reserve.
 
----
+## Features
 
-## Getting Started
+| Screen | What learners can do |
+| --- | --- |
+| **Home** | Open either practice activity, Settings, or Progress. |
+| **School outing** | Plan an outing with S$50 and a S$10 reserve goal. Decide whether to buy a souvenir, reveal a S$4 transport increase, and compare the original and revised plans. Tap **Finish round** to save the result. |
+| **Travel practice** | Convert the price of a museum ticket from euros to Singapore dollars, add meals and transport, and check whether the plan meets the reserve goal. |
+| **Settings** | Turn hints on or off for both activities. |
+| **Progress** | Review completed school-outing rounds, how many met the reserve goal, and the latest original and revised balances. |
 
-### How to Run
-1. Clone or download this repo  
-2. Open in Android Studio  
-3. Run on an emulator or physical device (API 26+ recommended)  
+## Getting started
 
----
+1. Clone or download this repository and open the project root in Android Studio.
+2. Install **Android SDK 36** and sync Gradle. The project uses Gradle 8.13 and requests JetBrains Java 21 for the Gradle daemon.
+3. Select an emulator or physical device running **Android API 26 or later**, then run the `app` configuration.
+4. Choose **Start practice** for the school outing or **Travel practice** for currency conversion.
 
-## Composables
+## Implementation
 
-### UtilityApp()
-- Contains the screen layout using a Scaffold
-- Toggles content between Utility and Settings
+- **Kotlin, Jetpack Compose, and Material 3** provide the user interface. **Navigation Compose** connects the screens, and both practice activities share a hint setting.
+- **ViewModels and repositories** separate screen state, budget calculations, and data access. ViewModel factories supply dependencies.
+- **Room** stores completed school-outing rounds so learners can review them after restarting the app.
+- **Retrofit and Gson** retrieve the EUR-to-SGD exchange rate from [Frankfurter](https://frankfurter.dev/). The travel screen shows the rate’s source and date. If the request fails, learners can retry or use a clearly labelled example rate.
 
-### UtilityScreen()
-- Displays a simple counter (replace with your utility logic)  
-- Includes a button to increment the counter
+## Testing
 
-### SettingsScreen()
-- Placeholder for user preferences or configuration  
-- Can be extended to modify main screen behavior (e.g., theme, units, limits)  
+Run these commands from the project root on Windows:
 
----
+```powershell
+.\gradlew.bat assembleDebug testDebugUnitTest lintDebug
+.\gradlew.bat connectedDebugAndroidTest
+```
 
-## Key Concepts Covered
+On macOS or Linux, use `bash gradlew` in place of `.\gradlew.bat`. The instrumented tests require a connected device or emulator.
 
-| Week | Concept                        | Used In                          |
-|------|--------------------------------|----------------------------------|
-| 1    | Kotlin + Android Studio         | MainActivity.kt |
-| 2    | Jetpack Compose Layouts         | UtilityApp(), UtilityScreen(), SettingsScreen()   |
-| 3    | Material Design 3               | MobileTechUtilityAppTheme, MaterialTheme.typography |
-| 4    | ViewModel | Not included in starter          |
-| 5    | Retrofit  | Not included in starter          |
+`OutingPlanTest.kt` defines cases for meeting the reserve exactly, falling short after the transport increase, and restoring the reserve by removing the souvenir. The current instrumented test checks the application context.
 
----
+Manual checks include saving an outing and reopening Progress after restarting the app, switching hints off and on, and opening Travel practice both online and offline to check the published rate and the labelled example.
 
-## Suggested Extensions
-- Replace counter with a real utility (e.g., hydration tracker, timer)  
-- Add a ViewModel for state management  
-- Use SharedPreferences or DataStore to persist settings  
-- Add a simple API call using Retrofit (e.g., fetch weather or quotes)  
+## Ethical design and acknowledgements
 
----
+Budget Quest uses fictional expenses and requires no account. It saves a school-outing result when the learner chooses **Finish round**. Feedback explains the effect of each choice on the reserve using words and numbers. The example exchange rate lets learners continue without a connection and is clearly identified as practice data.
 
-## 📚 License
-This template is provided for educational use in CP3406.  
-Feel free to modify and extend it for your assessment.
+Built from the CP3406 MobileTech Utility App starter for educational use. AI assistance, including feature planning, troubleshooting, code examples, and drafting, is described in the accompanying **Declaration of AI-Generated Material**.
