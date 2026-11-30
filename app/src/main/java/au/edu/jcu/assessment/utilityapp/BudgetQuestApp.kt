@@ -25,10 +25,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+
 
 private enum class BudgetDestination(val route: String, val title: String) {
     Home("home", "Budget Quest"),
@@ -40,6 +46,13 @@ private enum class BudgetDestination(val route: String, val title: String) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun BudgetQuestApp() {
+    val context = LocalContext.current.applicationContext
+    val repository = remember(context) {
+        AttemptRepository(BudgetQuestDatabase.getInstance(context).outingAttemptDao())
+    }
+    val outingFactory = remember(repository) {
+        viewModelFactory { initializer { OutingViewModel(repository) } }
+    }
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = BudgetDestination.entries.firstOrNull {
@@ -91,7 +104,8 @@ internal fun BudgetQuestApp() {
             }
 
             composable(BudgetDestination.Practice.route) {
-                UtilityScreen(showHints = showHints)
+                val outing: OutingViewModel = viewModel(factory = outingFactory)
+                UtilityScreen(showHints = showHints, outing = outing)
             }
 
             composable(BudgetDestination.Settings.route) {
@@ -111,11 +125,13 @@ internal fun BudgetQuestApp() {
                 }
             }
 
+            composable(BudgetDestination.Practice.route) {
+                val outing: OutingViewModel = viewModel(factory = outingFactory)
+                UtilityScreen(showHints = showHints, outing = outing)
+            }
+
             composable(BudgetDestination.Progress.route) {
-                Text(
-                    text = "No saved attempts yet.",
-                    modifier = Modifier.padding(24.dp),
-                )
+                ProgressScreen(repository)
             }
         }
     }

@@ -62,41 +62,9 @@ fun OutingScreenPreview() {
     }
 }
 
-@Composable
-fun UtilityApp() {
-    var selectedTab by remember { mutableStateOf("Utility") }
-
-    Scaffold(
-        bottomBar = {
-            NavigationBar {
-                NavigationBarItem(
-                    icon = { Icon(Icons.Default.Home, contentDescription = "Utility") },
-                    label = { Text("Utility") },
-                    selected = selectedTab == "Utility",
-                    onClick = { selectedTab = "Utility" }
-                )
-                NavigationBarItem(
-                    icon = { Icon(Icons.Default.Settings, contentDescription = "Settings") },
-                    label = { Text("Settings") },
-                    selected = selectedTab == "Settings",
-                    onClick = { selectedTab = "Settings" }
-                )
-            }
-        }
-    ) { innerPadding ->
-        Box(modifier = Modifier.padding(innerPadding)) {
-            when (selectedTab) {
-                "Utility" -> UtilityScreen()
-                "Settings" -> SettingsScreen()
-            }
-        }
-    }
-}
 
 @Composable
-fun UtilityScreen(showHints: Boolean = true) {
-    val outing: OutingViewModel = viewModel()
-
+internal fun UtilityScreen(showHints: Boolean, outing: OutingViewModel) {
     OutingScreen(
         includeSouvenir = outing.includeSouvenir,
         originalPlan = outing.originalPlan,
@@ -105,6 +73,8 @@ fun UtilityScreen(showHints: Boolean = true) {
         onRevealIncrease = outing::revealTransportIncrease,
         onRestart = outing::restart,
         showHints = showHints,
+        saveState = outing.saveState,
+        onFinishRound = outing::finishRound,
     )
 }
 

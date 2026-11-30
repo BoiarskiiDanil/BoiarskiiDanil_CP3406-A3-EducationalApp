@@ -29,12 +29,14 @@ internal fun OutingScreen(
     onRevealIncrease: () -> Unit,
     onRestart: () -> Unit,
     showHints: Boolean = true,
+    saveState: RoundSaveState = RoundSaveState.Ready,
+    onFinishRound: () -> Unit = {},
 ) {
-    val transport = if (originalPlan == null) {
-        SchoolOuting.TRANSPORT
-    } else {
-        SchoolOuting.TRANSPORT + SchoolOuting.TRANSPORT_INCREASE
-    }
+    val transport = SchoolOuting.TRANSPORT +
+            if (originalPlan == null) 0 else SchoolOuting.TRANSPORT_INCREASE
+
+    val canEdit = saveState != RoundSaveState.Saving &&
+            saveState != RoundSaveState.Saved
 
     Column(
         modifier = Modifier
@@ -49,12 +51,15 @@ internal fun OutingScreen(
 
         if (originalPlan == null) {
             Text("Decide whether to buy a souvenir, then see what changes.")
-        }
-        if (showHints && originalPlan != null) {
-            Text("Hint: Subtract the reserve from your budget to find how much you can spend.")
-        }
-        else {
-            Text("Transport now costs S\$${SchoolOuting.TRANSPORT_INCREASE} more. Can you still keep your reserve?")
+        } else {
+            Text(
+                "Transport now costs S\$${SchoolOuting.TRANSPORT_INCREASE} more. " +
+                        "Can you still keep your reserve?"
+            )
+
+            if (showHints) {
+                Text("Hint: Subtract the reserve from your budget to find how much you can spend.")
+            }
         }
 
         Text("Transport: S\$$transport")
@@ -66,6 +71,7 @@ internal fun OutingScreen(
                 .fillMaxWidth()
                 .toggleable(
                     value = includeSouvenir,
+                    enabled = canEdit,
                     role = Role.Checkbox,
                     onValueChange = onSouvenirChange,
                 )
@@ -73,7 +79,11 @@ internal fun OutingScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Checkbox(checked = includeSouvenir, onCheckedChange = null)
+            Checkbox(
+                checked = includeSouvenir,
+                onCheckedChange = null,
+                enabled = canEdit,
+            )
             Text("Include souvenir (S\$${SchoolOuting.SOUVENIR})")
         }
 
@@ -85,7 +95,24 @@ internal fun OutingScreen(
         } else {
             PlanSummary("Original plan", originalPlan)
             PlanSummary("Revised plan", currentPlan)
-            OutlinedButton(onClick = onRestart) {
+
+            when (saveState) {
+                RoundSaveState.Ready, RoundSaveState.Failed -> {
+                    if (saveState == RoundSaveState.Failed) {
+                        Text("Could not save your round. Please try again.")
+                    }
+                    Button(onClick = onFinishRound) {
+                        Text("Finish round")
+                    }
+                }
+                RoundSaveState.Saving -> Text("Saving round…")
+                RoundSaveState.Saved -> Text("Round saved. See your result in Progress.")
+            }
+
+            OutlinedButton(
+                onClick = onRestart,
+                enabled = saveState != RoundSaveState.Saving,
+            ) {
                 Text("Start over")
             }
         }
