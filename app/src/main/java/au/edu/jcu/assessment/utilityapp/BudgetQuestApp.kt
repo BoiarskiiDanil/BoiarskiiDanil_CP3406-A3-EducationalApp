@@ -41,6 +41,8 @@ private enum class BudgetDestination(val route: String, val title: String) {
     Practice("practice", "Practice"),
     Settings("settings", "Settings"),
     Progress("progress", "Progress"),
+
+    Travel("travel", "Travel practice"),
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -94,6 +96,9 @@ internal fun BudgetQuestApp() {
                     Button(onClick = { navController.navigate(BudgetDestination.Practice.route) }) {
                         Text("Start practice")
                     }
+                    OutlinedButton(onClick = { navController.navigate(BudgetDestination.Travel.route) }) {
+                        Text("Travel practice")
+                    }
                     OutlinedButton(onClick = { navController.navigate(BudgetDestination.Settings.route) }) {
                         Text("Settings")
                     }
@@ -128,6 +133,10 @@ internal fun BudgetQuestApp() {
             composable(BudgetDestination.Practice.route) {
                 val outing: OutingViewModel = viewModel(factory = outingFactory)
                 UtilityScreen(showHints = showHints, outing = outing)
+            }
+
+            composable(BudgetDestination.Travel.route) {
+                TravelScreen(showHints = showHints)
             }
 
             composable(BudgetDestination.Progress.route) {
