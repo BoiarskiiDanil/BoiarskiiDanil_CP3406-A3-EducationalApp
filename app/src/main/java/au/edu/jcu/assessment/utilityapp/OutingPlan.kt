@@ -1,5 +1,4 @@
-package sg.budgetquest
-
+package au.edu.jcu.assessment.utilityapp
 internal object SchoolOuting {
     const val BUDGET = 50
     const val RESERVE = 10

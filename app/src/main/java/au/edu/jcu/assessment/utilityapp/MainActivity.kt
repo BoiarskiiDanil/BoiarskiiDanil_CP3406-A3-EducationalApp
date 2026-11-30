@@ -1,5 +1,6 @@
 package au.edu.jcu.assessment.utilityapp
 
+
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -28,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import au.edu.jcu.assessment.utilityapp.ui.theme.MobileTech_UtilityAppTheme
 
 class MainActivity : ComponentActivity() {
@@ -36,7 +38,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             MobileTech_UtilityAppTheme {
-                UtilityApp()
+                BudgetQuestApp()
             }
         }
     }
@@ -44,9 +46,19 @@ class MainActivity : ComponentActivity() {
 
 @Preview(showBackground = true)
 @Composable
-fun UtilityAppPreview() {
+fun OutingScreenPreview() {
     MobileTech_UtilityAppTheme {
-        UtilityApp()
+        OutingScreen(
+            includeSouvenir = true,
+            originalPlan = null,
+            currentPlan = SchoolOuting.assess(
+                includeSouvenir = true,
+                transportIncreased = false,
+            ),
+            onSouvenirChange = {},
+            onRevealIncrease = {},
+            onRestart = {},
+        )
     }
 }
 
@@ -82,22 +94,18 @@ fun UtilityApp() {
 }
 
 @Composable
-fun UtilityScreen() {
-    var counter by remember { mutableIntStateOf(0) }
+fun UtilityScreen(showHints: Boolean = true) {
+    val outing: OutingViewModel = viewModel()
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        Text("Utility Screen", style = MaterialTheme.typography.headlineMedium)
-        Text("Counter: $counter", style = MaterialTheme.typography.bodyLarge)
-
-        Button(onClick = { counter++ }) {
-            Text("Increment")
-        }
-    }
+    OutingScreen(
+        includeSouvenir = outing.includeSouvenir,
+        originalPlan = outing.originalPlan,
+        currentPlan = outing.currentPlan,
+        onSouvenirChange = outing::setSouvenirIncluded,
+        onRevealIncrease = outing::revealTransportIncrease,
+        onRestart = outing::restart,
+        showHints = showHints,
+    )
 }
 
 @Composable
