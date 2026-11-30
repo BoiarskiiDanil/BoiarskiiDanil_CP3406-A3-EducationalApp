@@ -1,4 +1,4 @@
-package sg.budgetquest
+package au.edu.jcu.assessment.utilityapp
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

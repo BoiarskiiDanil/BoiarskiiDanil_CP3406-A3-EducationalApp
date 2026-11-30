@@ -17,9 +17,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import java.math.BigDecimal
 
 @Composable
-internal fun TravelScreen(showHints: Boolean) {
-    val travel: TravelViewModel = viewModel(factory = TravelViewModel.Factory)
-
+internal fun TravelScreen(
+    showHints: Boolean,
+    travel: TravelViewModel = viewModel(factory = TravelViewModel.Factory),
+) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -30,7 +31,8 @@ internal fun TravelScreen(showHints: Boolean) {
         Text("Choose a museum ticket", style = MaterialTheme.typography.headlineMedium)
         Text(
             "You have ${sgd(TravelBudget.budget)}. Meals and transport cost " +
-                    "${sgd(TravelBudget.fixedCosts)}. Try to keep ${sgd(TravelBudget.reserve)} in reserve.",
+                    "${sgd(TravelBudget.fixedCosts)}. Try to keep " +
+                    "${sgd(TravelBudget.reserve)} in reserve.",
         )
 
         when (val state = travel.state) {
@@ -38,7 +40,9 @@ internal fun TravelScreen(showHints: Boolean) {
 
             TravelState.Unavailable -> {
                 Text("Could not fetch the rate. Retry or use an example rate.")
-                Button(onClick = travel::loadRate) { Text("Retry") }
+                Button(onClick = travel::loadRate) {
+                    Text("Retry")
+                }
                 OutlinedButton(onClick = travel::useExampleRate) {
                     Text("Use example rate")
                 }
@@ -70,7 +74,10 @@ internal fun TravelScreen(showHints: Boolean) {
                     }
                 }
 
-                Button(onClick = travel::checkPlan, enabled = travel.selectedEuros != null) {
+                Button(
+                    onClick = travel::checkPlan,
+                    enabled = travel.selectedEuros != null,
+                ) {
                     Text("Check plan")
                 }
 
